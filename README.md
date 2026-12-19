@@ -70,6 +70,7 @@ Without the daemon, a one-off upload is:
 
 - **Align images.** Every image blob must be padded to a multiple of 4 bytes. Without that, the watch silently skips images: the first faces showed only one or two digits.
 - **Transparent pixels.** Fully transparent pixels must be stored as `00 00 00`.
+- **Never give an element more images than it expects.** A seconds element (type 11) with 60 frames put the watch in a boot loop. `rescue_face.py <good-id> <bad-id>` got it out: the watch still connects for a few seconds after each boot, long enough to switch faces (command 81) and delete the bad one (command 82).
 - **One connection.** Opening a second Bluetooth connection while another one is open confused the watch until it was restarted. Keeping one connection in `watch_daemon.py` fixed that.
 
 ## Files
@@ -81,6 +82,7 @@ Without the daemon, a one-off upload is:
 | `upload_face.py` | Prepare (command 83) and big-file stream on characteristic 6f04 |
 | `dial_format.py` | Reads and writes the .dial format, including the RLE image codec |
 | `build_*.py`, `make_faces.py` | Face designs |
+| `rescue_face.py` | Boot-loop recovery: switch to a good face and delete a bad one |
 | `query_watch.py` | Read-only queries of watch settings and info |
 | `mediakey.swift` | Tiny helper that presses Mac media keys |
 

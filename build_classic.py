@@ -13,8 +13,7 @@ WHITE, GREY, ACCENT = (245, 245, 245), (150, 165, 170), (45, 212, 200)
 import os
 import sys
 SECONDS = "--seconds" in sys.argv
-PROBE = "--probe60" in sys.argv
-NAME = "probe60" if PROBE else ("classic_teal" if SECONDS else "classic")
+NAME = "classic_teal" if SECONDS else "classic"
 
 
 def make():
@@ -93,9 +92,6 @@ def make():
            dict(type=8, x=L["small"][0], y=L["small"][1], images=small),
            dict(type=13, x=L["week"][0], y=L["week"][1], images=week),
            dict(type=12, x=L["ampm"][0], y=L["ampm"][1], images=ampm)]
-    if PROBE:  # 60-frame seconds element: one "NN" cell if indexed directly, "0N0N" if drawn as digits
-        p60 = glyphs([f"{k:02d}" for k in range(60)], 15, MED, (255, 220, 120), cell_w=26)
-        els.append(dict(type=11, x=20, y=40, images=p60))
     if SECONDS:
         els.append(dict(type=11, x=L["sec"][0], y=L["sec"][1], images=sec))
     data = F.build(els)
