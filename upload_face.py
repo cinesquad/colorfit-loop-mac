@@ -127,14 +127,14 @@ class Uploader(m.Remote):
                 while not self.ch4.empty():
                     self.ch4.get_nowait()
                 await self.c.write_gatt_char(CH4, bytes([0, 0, 0, 0, len(pkts), 0]), response=False)
-                if not await self.ch4_wait(1, 8):
+                if not await self.ch4_wait(1, 15):
                     print(f"   piece {p}: no READY, retry"); continue
                 for pk in pkts:
                     await self.c.write_gatt_char(CH4, pk, response=False)
                     await asyncio.sleep(0.005)
                 ok = False
                 while True:
-                    r = await self.ch4_wait(0, 10)
+                    r = await self.ch4_wait(0, 30)
                     if r is None:
                         break
                     if r[0] == "ok":

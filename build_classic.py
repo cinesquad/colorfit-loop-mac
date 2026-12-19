@@ -13,7 +13,9 @@ WHITE, GREY, ACCENT = (245, 245, 245), (150, 165, 170), (45, 212, 200)
 import os
 import sys
 SECONDS = "--seconds" in sys.argv
-NAME = "classic_teal" if SECONDS else "classic"
+TICKS = "--ticks" in sys.argv
+SECONDS = SECONDS or TICKS
+NAME = "classic_ticks" if TICKS else ("classic_teal" if SECONDS else "classic")
 
 
 def make():
@@ -29,14 +31,23 @@ def make():
     colon = 16
     total = 4 * dw + colon
     x0 = (W - total) // 2
-    ty = 96
+    ty = 77 if TICKS else 96  # ticks layout: whole block centred vertically on the screen
     date_w = week[0].width + 4 + 2 * small[0].width
     L = {"hour": (x0, ty), "minute": (x0 + 2 * dw + colon, ty),
          "week": ((W - date_w) // 2, ty + dh + 14),
          "small": ((W - date_w) // 2 + week[0].width + 4, ty + dh + 14),
          "ampm": (x0 + total - ampm[0].width, ty - 16),
          "sec": (x0 + total - 2 * 11, ty + dh + 14)}
-    if SECONDS:
+    if TICKS:  # seconds as two 9-slot tick meters (tens | ones), same 10-image digit element
+        sec = []
+        for k in range(10):
+            im = Image.new("RGBA", (42, 10), (0, 0, 0, 0)); d0 = ImageDraw.Draw(im)
+            for i in range(9):
+                col = ACCENT + (255,) if i < k else (30, 80, 82, 255)
+                d0.rectangle([1 + i * 4, 0, 2 + i * 4, 9], fill=col)
+            sec.append(im)
+        L["sec"] = ((W - 84) // 2 + 4, ty + dh + 38)
+    elif SECONDS:
         L["week"] = (x0, ty + dh + 14); L["small"] = (x0 + week[0].width + 4, ty + dh + 14)
 
     import numpy as np
@@ -63,9 +74,10 @@ def make():
             ld.text((x - f.getbbox(c)[0], 6 * S), c, font=f, fill=255); x += w_ + track
         lay = lay.resize((W, 40), Image.LANCZOS)
         col = Image.new("RGBA", (W, 40), (225, 240, 238, 255)); col.putalpha(lay.point(lambda v: v * 0.85))
-        bg.alpha_composite(col, (0, 212))
+        bg.alpha_composite(col, (0, ty + 116))
         ld2 = ImageDraw.Draw(bg)
-        ld2.line([(W // 2 - 10, 207), (W // 2 + 10, 207)], fill=ACCENT + (255,), width=1)
+        if not TICKS:
+            ld2.line([(W // 2 - 10, ty + 111), (W // 2 + 10, ty + 111)], fill=ACCENT + (255,), width=1)
 
     def compose(h, m, wd, day, pm):
         im = bg.copy()
@@ -76,7 +88,7 @@ def make():
         im.alpha_composite(week[wd], L["week"]); im.alpha_composite(ampm[pm], L["ampm"])
         if SECONDS:
             for i, ch in enumerate("37"):
-                im.alpha_composite(sec[int(ch)], (L["sec"][0] + i * 11, L["sec"][1]))
+                im.alpha_composite(sec[int(ch)], (L["sec"][0] + i * sec[0].width, L["sec"][1]))
         return im
 
     sample = compose(10, 52, 6, 19, 1)
