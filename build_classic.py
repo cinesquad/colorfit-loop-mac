@@ -64,7 +64,7 @@ def make():
         from PIL import ImageFont
         S = 4
         f = ImageFont.truetype("/System/Library/Fonts/HelveticaNeue.ttc", 22 * S, index=LIGHT)
-        word, track = os.environ.get("FACE_NAME", "JOY").upper(), 9 * S
+        word, track = os.environ.get("FACE_NAME", "LOOP").upper(), 9 * S
         ws = [f.getbbox(c)[2] - f.getbbox(c)[0] for c in word]
         tw = sum(ws) + track * (len(word) - 1)
         lay = Image.new("L", (W * S, 40 * S), 0)

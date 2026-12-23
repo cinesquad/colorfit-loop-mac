@@ -5,3 +5,9 @@ __pycache__/
 mediakey
 faces/inbox/
 faces/installed/
+data/
+screenshots/
+*.log
+*.apk
+faces/collection/
+faces/last_sent.dial

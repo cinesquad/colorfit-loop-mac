@@ -147,6 +147,8 @@ class Uploader(m.Remote):
             else:
                 raise RuntimeError(f"watch stopped answering at piece {p}")
             pct = 100 * p // pieces
+            if getattr(self, "on_progress", None):
+                self.on_progress(p, pieces)
             print(f"\r  uploading {pct:3d}%  ({p}/{pieces})", end="", flush=True)
         print(f"\n  sent in {time.time() - t0:.1f}s")
 

@@ -1,6 +1,6 @@
 # Bluetooth protocol notes
 
-These notes were observed on a ColorFit Loop (240×284 screen, Bluetooth 5.3, JieLi chip).
+These notes were observed on a ColorFit Loop (240×284 screen, Bluetooth 5.3, firmware 2.0.4). They come from Bluetooth captures of the author's own watch and from studying how the phone app talks to it, for interoperability only.
 
 ## Service
 
@@ -68,3 +68,23 @@ data              = header + file + CRC32(header + file) as LE32   (standard zli
 3. Wait for `00 00 01 00`.
 
 If the watch answers `00 00 01 05 <k LE16>`, resend packet k. If no ack comes, resend the whole piece.
+
+## Commands Loop Studio uses
+
+"Tried" means it has run on the author's watch, on firmware 2.0.4.
+
+| Id | Use | Tried |
+|---|---|---|
+| 32 / 33 | device info / battery | yes |
+| 49 | set the clock | no |
+| 112 / 113 | list stored health records / read one | yes |
+| 162 / 163 | open the photo screen / a tap on it | yes |
+| 164 / 165 | turn live readings on / a live reading | yes |
+| 178, 180, 181, 182, 183 | show a notification, end a call, read replies, write replies, a reply was chosen | yes |
+| 214, 217, 220, 226, 474 | read heart rate, sedentary, alarm, drink and wash settings | yes |
+| 215, 218, 221, 227, 475 | write those settings | no |
+| 4109 → 4097 | read the watch's own log file | yes |
+
+**Command 115 is never sent.** It tells the watch its health records have been collected, and the phone app would then miss them.
+
+**The log file.** Send `SEWear { 1: 4109 }`. The watch answers with several 4097 messages, `16 { 1 { 1: file name, 2: data, 3: state } }`, where state is 0 start, 1 sending, 2 end. On this watch it is a short text file about sleep detection, with each line padded with zeros. It is a one-time file, not a live log.

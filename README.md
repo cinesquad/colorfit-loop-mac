@@ -3,11 +3,23 @@
 Use a **Noise ColorFit Loop** smartwatch with a Mac, with no phone app needed:
 
 - **Custom watch faces.** Design them in Python, then install them over Bluetooth straight from the Mac.
+- **Loop Studio.** A local web page to design faces (analog, digital and live data), see your steps, heart rate and sleep, and use the watch as a remote for the Mac.
 - **Mac remote.** The watch's music screen controls play/pause, next/previous and volume on the Mac. The Find Phone screen switches the +/- buttons between volume and screen brightness.
 
 ![Original faces](docs/images/gallery.png)
 
-> **Unofficial.** This project is not made, endorsed or supported by Noise (Nexxbase Marketing Pvt. Ltd.). "Noise" and "ColorFit" are their trademarks, used here only to say which device this works with. It was built through independent interoperability research on a watch the author owns, and it contains no code, firmware, artwork or faces from the vendor. It does not unlock or bypass any paid feature. Use it at your own risk: sending malformed files to a watch can make it misbehave until you restart it.
+> **Unofficial.** This project is not made, endorsed or supported by Noise (Nexxbase Marketing Pvt. Ltd.). "Noise" and "ColorFit" are their trademarks, used here only to say which device this works with. It was built through independent interoperability research on a watch the author owns, and it contains no code, firmware, artwork or faces from the vendor. It does not unlock or bypass any paid feature.
+
+## Safety notice
+
+**An experiment for learning, used at your own risk.** There is no warranty, and using it may affect yours.
+
+- **Your own watch only.** Do not connect to a watch that is not yours.
+- **It can go wrong.** A malformed face can blank the screen or put the watch in a boot loop. Loop Studio refuses any face element that has not already run on the author's watch. The separate Python scripts do not check this, so take care with them.
+- **One model, one firmware.** Tested on a single ColorFit Loop with firmware 2.0.4. Other models and versions may behave differently.
+- **No firmware flashing.** This project does not modify, patch or install firmware, and will not. A bad flash could ruin the watch for good, and there is no known way to recover it.
+- **Not a medical device.** Health numbers are what the watch reports. Do not make health decisions from them.
+- **Your data stays with you.** Loop Studio answers only on `127.0.0.1` and uploads nothing. Health history and watch logs are saved unencrypted in `data/`, which git ignores. Do not share that folder: it holds personal health data, and logs may name your device.
 
 ## How it works
 
@@ -58,6 +70,23 @@ Without the daemon, a one-off upload is:
 .venv/bin/python -u upload_face.py faces/classic_teal.dial
 ```
 
+## Loop Studio
+
+```bash
+.venv/bin/python -u watch_app.py              # then open http://127.0.0.1:8765
+.venv/bin/python -u watch_app.py --no-watch   # design faces without a watch
+```
+
+Stop `watch_daemon.py` first, because only one program can hold the connection.
+
+| Tab | What it does |
+|---|---|
+| Home, Fitness, Challenges | Steps, heart rate, blood oxygen, stress and sleep, read from the watch |
+| Watchfaces | A library of ready faces, and a studio to make your own from a dial, hands, data and photos |
+| Device | Live activity, watch details, a one-click copy of the watch's own log, a panel of Mac buttons on the watch, reminders and alarms |
+
+Setting the clock and saving heart rate, reminder or alarm settings have **not been tried on a real watch yet**.
+
 ## Faces included
 
 | File | Script | Look |
@@ -81,6 +110,8 @@ Without the daemon, a one-off upload is:
 
 | File | What it does |
 |---|---|
+| `watch_app.py`, `web/` | Loop Studio: the local server and its page |
+| `face_builder.py` | Checks a face from the page and builds the .dial file |
 | `watch_daemon.py` | Persistent connection: remote plus the `faces/inbox/` installer |
 | `mac_remote.py` | Watch buttons to Mac media keys, volume and brightness |
 | `upload_face.py` | Prepare (command 83) and big-file stream on characteristic 6f04 |

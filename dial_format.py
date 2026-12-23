@@ -12,6 +12,9 @@ import struct
 from PIL import Image
 
 
+HANDS = (3, 4, 5)   # hour, minute, second hand: x,y is the pivot on screen; bottom/left the pivot in the image
+
+
 def unpack565(a, hi, lo):
     v = (hi << 8) | lo
     r, g, b = (v >> 11) & 31, (v >> 5) & 63, v & 31
@@ -86,17 +89,26 @@ def parse(d):
     return ver, els, sizes
 
 
+def encode_raw(img):
+    """Uncompressed alpha + RGB565 rows padded to 4 bytes: how every official face stores its hands."""
+    img = img.convert('RGBA')
+    w, h = img.size
+    px = list(img.getdata())
+    pad = bytes(-(w * 3) % 4)
+    return b''.join(b''.join(pack_px(*p) for p in px[y * w:(y + 1) * w]) + pad for y in range(h))
+
+
 def build(elements):
     """elements: list of dict(type, x, y, anchor, images=[PIL RGBA...]) in file order."""
     n = sum(len(e['images']) for e in elements)
     ne = len(elements)
     head = struct.pack('<HBB', n, ne, 2)
-    blobs = [[encode_rle(im) for im in e['images']] for e in elements]
+    blobs = [[(encode_raw if e['type'] in HANDS else encode_rle)(im) for im in e['images']] for e in elements]
     off = 4 + ne * 20 + n * 4; idx = 0; recs = b''; sizes = []
     for e, bl in zip(elements, blobs):
         w, h = e['images'][0].size
         recs += struct.pack('<IHHHHHBBBBBB', off, idx, w, h, e['x'], e['y'], len(bl),
-                            e['type'] | 0x80, e.get('anchor', 9), 4, 0, 0)
+                            e['type'] | 0x80, e.get('anchor', 9), 0 if e['type'] in HANDS else 4, e.get('bottom', 0), e.get('left', 0))
         for b in bl:
             sizes.append(len(b)); off += len(b)
         idx += len(bl)
