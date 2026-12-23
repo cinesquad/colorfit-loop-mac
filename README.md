@@ -2,11 +2,11 @@
 
 Use a **Noise ColorFit Loop** smartwatch with a Mac, with no phone app needed:
 
-- **Custom watch faces.** Design them in Python, then install them over Bluetooth straight from the Mac.
+- **Custom watch faces.** Design them in the browser or in Python, then install them over Bluetooth straight from the Mac.
 - **Loop Studio.** A local web page to design faces (analog, digital and live data), see your steps, heart rate and sleep, and use the watch as a remote for the Mac.
 - **Mac remote.** The watch's music screen controls play/pause, next/previous and volume on the Mac. The Find Phone screen switches the +/- buttons between volume and screen brightness.
 
-![Original faces](docs/images/gallery.png)
+![Loop Studio, the Watchfaces page](docs/images/studio_library.png)
 
 > **Unofficial.** This project is not made, endorsed or supported by Noise (Nexxbase Marketing Pvt. Ltd.). "Noise" and "ColorFit" are their trademarks, used here only to say which device this works with. It was built through independent interoperability research on a watch the author owns, and it contains no code, firmware, artwork or faces from the vendor. It does not unlock or bypass any paid feature.
 
@@ -25,14 +25,14 @@ Use a **Noise ColorFit Loop** smartwatch with a Mac, with no phone app needed:
 
 ![Pipeline](docs/images/pipeline.png)
 
-1. A face is drawn in Python with Pillow: background, digit images, weekday names and so on.
+1. A face is drawn in Loop Studio, or in Python with Pillow: background, hands or digit images, weekday names and so on.
 2. `dial_format.py` packs the pieces into the watch's binary **.dial** format.
 3. The Mac connects over Bluetooth LE, asks the watch to prepare for a face (command 83), and then streams the file in acknowledged pieces.
 4. The watch installs the face and switches to it.
 
 ![Anatomy of a dial file](docs/images/anatomy.png)
 
-Every element (hours, minutes, seconds, date, weekday, AM/PM) is a set of small images plus a position. The watch picks the image that matches the current value. The details are in [docs/DIAL_FORMAT.md](docs/DIAL_FORMAT.md) and [docs/PROTOCOL.md](docs/PROTOCOL.md).
+Every element (time, date, steps, heart rate, battery) is a set of small images plus a position. The watch picks the image that matches the current value, or turns the image if it is a hand. The details are in [docs/DIAL_FORMAT.md](docs/DIAL_FORMAT.md) and [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Setup (macOS)
 
@@ -59,15 +59,15 @@ In another terminal, build a face and queue it for the daemon:
 .venv/bin/python build_classic.py --ticks            # writes faces/classic_ticks.dial
 .venv/bin/python build_classic.py --seconds          # writes faces/classic_teal.dial
 FACE_NAME=ALEX .venv/bin/python build_classic.py --seconds   # your own name under the time
-./send_face.sh faces/classic_ticks.dial
+./send_face.sh faces/vitals.dial
 ```
 
-The daemon uploads the file (about 40-50 seconds for ~120 KB) and the watch switches to the new face. With the daemon running there is no need to restart the watch between faces.
+The daemon uploads the file (usually 10 to 50 seconds) and the watch switches to the new face. With the daemon running there is no need to restart the watch between faces.
 
 Without the daemon, a one-off upload is:
 
 ```bash
-.venv/bin/python -u upload_face.py faces/classic_teal.dial
+.venv/bin/python -u upload_face.py faces/loop_classic.dial
 ```
 
 ## Loop Studio
@@ -79,6 +79,8 @@ Without the daemon, a one-off upload is:
 
 Stop `watch_daemon.py` first, because only one program can hold the connection.
 
+![Making an analog face in the studio](docs/images/studio_editor.png)
+
 | Tab | What it does |
 |---|---|
 | Home, Fitness, Challenges | Steps, heart rate, blood oxygen, stress and sleep, read from the watch |
@@ -87,15 +89,28 @@ Stop `watch_daemon.py` first, because only one program can hold the connection.
 
 Setting the clock and saving heart rate, reminder or alarm settings have **not been tried on a real watch yet**.
 
-## Faces included
+## The face library
 
-| File | Script | Look |
-|---|---|---|
-| `faces/classic_ticks.dial` | `build_classic.py --ticks` | Centred layout; seconds as two 9-slot tick meters (tens and ones) |
-| `faces/classic_teal.dial` | `build_classic.py --seconds` | Thin one-line time, teal-to-black gradient, seconds, your name |
-| `faces/classic.dial` | `build_classic.py` | Pure black, thin time, orange colon |
-| `faces/aurora_stack.dial` | `make_faces.py`, then `build_face.py` | Stacked hour/minute over an aurora glow |
-| `faces/nebula.dial` | `build_nebula.py` | Full-screen gradient digits on a nebula |
+Loop Studio comes with 28 faces. The numbers shown are samples; on the watch they are your own.
+
+![The 28 faces in the library](docs/images/gallery.png)
+
+Eight of them are also here as ready files, to install without the page:
+
+| File | Look |
+|---|---|
+| `faces/loop_classic.dial` | Teal sunray dial with hands and a date window |
+| `faces/three_register.dial` | Graphite dial with steps, heart rate and battery in small registers |
+| `faces/full_frame.dial` | Black edge-to-edge dial with hands and live data |
+| `faces/salon.dial` | Cream enamel dial with Roman numerals |
+| `faces/deep_forty.dial` | Blue diver-style dial |
+| `faces/vitals.dial` | Digital time over steps and heart rate cards |
+| `faces/orbit.dial` | Heart rate inside a glowing ring |
+| `faces/quiet.dial` | Only the time and date, on black |
+
+All of them pass Loop Studio's checks and use only element types that have run on the watch, but not every design has been installed on one yet.
+
+The first faces of this project can still be built with `build_classic.py`, `build_nebula.py`, and `make_faces.py` followed by `build_face.py`.
 
 ## Lessons learned
 

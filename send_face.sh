@@ -1,5 +1,5 @@
 #!/bin/sh
-# Queue a watch face for the running watch_daemon.py: ./send_face.sh faces/classic.dial
+# Queue a watch face for the running watch_daemon.py: ./send_face.sh faces/vitals.dial
 set -e
 mkdir -p "$(dirname "$0")/faces/inbox"
 cp "$1" "$(dirname "$0")/faces/inbox/$(basename "$1")"

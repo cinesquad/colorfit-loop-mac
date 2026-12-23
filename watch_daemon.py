@@ -4,7 +4,7 @@
     over the same connection (no reconnect, no watch restart).
 
   .venv/bin/python -u watch_daemon.py
-  ./send_face.sh faces/classic.dial
+  ./send_face.sh faces/vitals.dial
 """
 import asyncio
 import os

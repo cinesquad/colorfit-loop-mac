@@ -1,6 +1,6 @@
 """Upload a watch-face (.dial) file from the Mac to the ColorFit Loop.
 
-  .venv/bin/python -u upload_face.py faces/aurora_stack.dial
+  .venv/bin/python -u upload_face.py faces/vitals.dial
 
 Flow (from the NoiseFit / zhapp SDK):
   1. SEWear{1:83, 7:{4:{1:id, 2:size, 3:size, 4:true}}} on 6f02 -> watch answers id 83 with status (0 = READY)
